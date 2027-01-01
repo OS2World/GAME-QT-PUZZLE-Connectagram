@@ -40,6 +40,12 @@ protected:
 	 */
 	void mouseReleaseEvent(QMouseEvent* event) override;
 
+	/**
+	 * Override resizeEvent to scale the board with a maximized or full screen window.
+	 * @param event details of the resize
+	 */
+	void resizeEvent(QResizeEvent* event) override;
+
 private Q_SLOTS:
 	/**
 	 * Center the board when the game starts.
@@ -47,7 +53,11 @@ private Q_SLOTS:
 	void gameStarted();
 
 private:
+	/** Scales the board: the normal size in a window, filling it when full screen. */
+	void zoom();
+
 	Board* m_board; /**< the game area */
+	qreal m_scale = 1; /**< the normal scale */
 };
 
 #endif // CONNECTAGRAM_VIEW_H

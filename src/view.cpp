@@ -5,6 +5,7 @@
 */
 
 #include "view.h"
+#include <algorithm>
 
 #include "board.h"
 
@@ -28,8 +29,32 @@ View::View(Board* board, QWidget* parent)
 	f.setPixelSize(20);
 	qreal h1 = QFontMetrics(f).height();
 	qreal h2 = fontMetrics().height() * 1.5;
-	qreal s = h2 / h1;
-	scale(s, s);
+	m_scale = h2 / h1;
+	scale(m_scale, m_scale);
+	setRenderHint(QPainter::SmoothPixmapTransform);
+}
+
+//-----------------------------------------------------------------------------
+
+void View::resizeEvent(QResizeEvent* event)
+{
+	QGraphicsView::resizeEvent(event);
+	zoom();
+}
+
+//-----------------------------------------------------------------------------
+
+void View::zoom()
+{
+	qreal s = m_scale;
+	const QRectF board = m_board->sceneRect();
+	if ((window()->isFullScreen() || window()->isMaximized()) && !board.isEmpty()) {
+		// fill the screen with a small board; a large one still gets bigger letters and is dragged
+		const qreal fit = std::min(viewport()->width() / board.width(), viewport()->height() / board.height());
+		s = qBound(m_scale * 1.5, fit, m_scale * 2.5);
+	}
+	setTransform(QTransform::fromScale(s, s));
+	centerOn(board.center());
 }
 
 //-----------------------------------------------------------------------------
@@ -54,7 +79,7 @@ void View::mouseReleaseEvent(QMouseEvent* event)
 
 void View::gameStarted()
 {
-	centerOn(m_board->sceneRect().center());
+	zoom();
 }
 
 //-----------------------------------------------------------------------------
